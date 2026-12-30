@@ -79,3 +79,7 @@ Print Plate Layout is free and open-source (`MIT OR Apache-2.0`). If it saves yo
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+
+### Live Docked Panel
+
+![Live Plate Layout Panel in SolidCraft](images/live-panel.png)

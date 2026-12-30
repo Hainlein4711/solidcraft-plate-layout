@@ -22,10 +22,29 @@
   ],
   "permissions": [],
   "files": [
-    { "asset": "plate-layout-0.3.0.zip", "role": "package" },
-    { "path": "images/workshop-card.png", "role": "image" },
-    { "path": "images/arrange-bambu.png", "role": "image" },
-    { "path": "images/arrange-multi-plate.png", "role": "image" },
-    { "path": "images/plate-frame.png", "role": "image" }
+    {
+      "asset": "plate-layout-0.3.0.zip",
+      "role": "package"
+    },
+    {
+      "path": "images/workshop-card.png",
+      "role": "image"
+    },
+    {
+      "path": "images/arrange-bambu.png",
+      "role": "image"
+    },
+    {
+      "path": "images/arrange-multi-plate.png",
+      "role": "image"
+    },
+    {
+      "path": "images/plate-frame.png",
+      "role": "image"
+    },
+    {
+      "path": "images/live-panel.png",
+      "role": "image"
+    }
   ]
 }
