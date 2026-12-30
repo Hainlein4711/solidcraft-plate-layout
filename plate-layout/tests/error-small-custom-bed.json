@@ -1,0 +1,12 @@
+{
+  "entry": "arrange-plates",
+  "description": "Refuse custom plate width below 50 mm.",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "printer": "custom",
+    "plate_width": 20.0
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

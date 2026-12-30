@@ -1,0 +1,18 @@
+{
+  "entry": "arrange-plates",
+  "description": "Arrange on Bambu Lab H2D Dual-Nozzle (300 x 320 x 325 mm).",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "printer": "bambu-h2d-dual",
+    "show_plates": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "plates": 1,
+        "parts_arranged": 6,
+        "bed_mm": [300.0, 320.0, 325.0]
+      }
+    }
+  }
+}

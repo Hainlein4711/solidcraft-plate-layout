@@ -1,0 +1,340 @@
+{
+  "id": "plate-layout",
+  "name": "Print Plate Layout",
+  "version": "0.1.0",
+  "min_host_version": "0.70.0",
+  "description": "Multi-plate 3D-print bed nesting for SolidCraft assemblies: pack bodies onto Bambu Lab (X1/P1/A1/H2S/H2D), Prusa, Voron, Ender, or custom beds, drop to Z=0, check fit, and generate printable A4 plate sheets.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "updates": {
+    "github": "Hainlein4711/solidcraft-plate-layout"
+  },
+  "runtime": {
+    "module": "plate-layout.wasm",
+    "commands": [
+      "inspect.measure",
+      "document.inspect",
+      "solid.move",
+      "solid.box",
+      "drawing.list",
+      "drawing.create",
+      "drawing.sheet.add",
+      "drawing.note.add",
+      "drawing.close",
+      "view.fit"
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 64,
+      "deadline_ms": 10000
+    },
+    "ribbon_groups": [
+      {
+        "label": "Plate Layout",
+        "entries": [
+          "arrange-plates",
+          "add-plate-frame",
+          "check-fit"
+        ],
+        "icon": "icons/plate-layout.svg"
+      }
+    ],
+    "entries": [
+      {
+        "name": "arrange-plates",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Arrange on Print Plates",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Arrange Plates",
+          "x-solidcraft-icon": "icons/arrange-plates.svg",
+          "properties": {
+            "printer": {
+              "type": "string",
+              "title": "Printer bed preset",
+              "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
+              "default": "bambu-256",
+              "oneOf": [
+                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
+                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
+                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
+                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
+                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
+                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
+                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
+                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
+                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
+                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
+                { "const": "custom", "title": "Custom bed dimensions" }
+              ],
+              "x-solidcraft-section": "Printer & bed",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-plate-layout#readme"
+            },
+            "plate_width": {
+              "type": "number",
+              "title": "Bed width (X)",
+              "description": "Custom build plate X width.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-section": "Printer & bed"
+            },
+            "plate_depth": {
+              "type": "number",
+              "title": "Bed depth (Y)",
+              "description": "Custom build plate Y depth.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-section": "Printer & bed"
+            },
+            "plate_height": {
+              "type": "number",
+              "title": "Max print height (Z)",
+              "description": "Custom maximum print height.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-section": "Printer & bed"
+            },
+            "edge_margin": {
+              "type": "number",
+              "title": "Bed edge margin",
+              "description": "Keep-out border around each build plate edge.",
+              "default": 5.0,
+              "minimum": 0.0,
+              "maximum": 50.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Spacing & orientation"
+            },
+            "part_gap": {
+              "type": "number",
+              "title": "Part gap",
+              "description": "Minimum XY spacing between neighbouring parts.",
+              "default": 8.0,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Spacing & orientation"
+            },
+            "plate_gap": {
+              "type": "number",
+              "title": "Gap between plates",
+              "description": "Spacing along +X between generated build plates.",
+              "default": 40.0,
+              "minimum": 5.0,
+              "maximum": 200.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Spacing & orientation"
+            },
+            "allow_rotate_90": {
+              "type": "boolean",
+              "title": "Auto-rotate 90° in Z",
+              "description": "Rotate parts by 90° around Z when it packs tighter or fits a narrower bed.",
+              "default": true,
+              "x-solidcraft-section": "Spacing & orientation"
+            },
+            "drop_to_z0": {
+              "type": "boolean",
+              "title": "Drop parts to Z = 0",
+              "description": "Shift each part's lowest Z face onto Z = 0.",
+              "default": true,
+              "x-solidcraft-section": "Output"
+            },
+            "show_plates": {
+              "type": "boolean",
+              "title": "Show build plate slabs",
+              "description": "Add 1 mm reference build-plate slabs below Z = 0 for each plate.",
+              "default": true,
+              "x-solidcraft-section": "Output"
+            },
+            "add_drawing": {
+              "type": "boolean",
+              "title": "Add printable plate sheet",
+              "description": "Create an A4 Drawing sheet listing plate assignments, part footprints, heights, and bed utilization.",
+              "default": false,
+              "x-solidcraft-section": "Output"
+            }
+          }
+        }
+      },
+      {
+        "name": "add-plate-frame",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Add Reference Build Plate",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Add Build Plate",
+          "x-solidcraft-icon": "icons/add-plate-frame.svg",
+          "properties": {
+            "printer": {
+              "type": "string",
+              "title": "Printer bed preset",
+              "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
+              "default": "bambu-256",
+              "oneOf": [
+                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
+                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
+                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
+                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
+                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
+                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
+                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
+                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
+                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
+                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
+                { "const": "custom", "title": "Custom bed dimensions" }
+              ]
+            },
+            "plate_width": {
+              "type": "number",
+              "title": "Bed width (X)",
+              "description": "Custom build plate X width.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "plate_depth": {
+              "type": "number",
+              "title": "Bed depth (Y)",
+              "description": "Custom build plate Y depth.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "plate_height": {
+              "type": "number",
+              "title": "Max print height (Z)",
+              "description": "Custom maximum print height.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "plate_number": {
+              "type": "integer",
+              "title": "Plate number",
+              "description": "1-based plate slot along +X.",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 20
+            },
+            "plate_gap": {
+              "type": "number",
+              "title": "Gap between plates",
+              "description": "Spacing along +X between build plates.",
+              "default": 40.0,
+              "minimum": 5.0,
+              "maximum": 200.0,
+              "unit": "mm"
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Slab thickness",
+              "description": "Thickness of the visual build-plate slab below Z = 0.",
+              "default": 1.5,
+              "minimum": 0.5,
+              "maximum": 10.0,
+              "unit": "mm"
+            }
+          }
+        }
+      },
+      {
+        "name": "check-fit",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "Check Build Volume Fit",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Check Fit",
+          "x-solidcraft-icon": "icons/check-fit.svg",
+          "properties": {
+            "printer": {
+              "type": "string",
+              "title": "Printer bed preset",
+              "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
+              "default": "bambu-256",
+              "oneOf": [
+                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
+                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
+                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
+                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
+                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
+                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
+                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
+                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
+                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
+                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
+                { "const": "custom", "title": "Custom bed dimensions" }
+              ]
+            },
+            "plate_width": {
+              "type": "number",
+              "title": "Bed width (X)",
+              "description": "Custom build plate X width.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "plate_depth": {
+              "type": "number",
+              "title": "Bed depth (Y)",
+              "description": "Custom build plate Y depth.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "plate_height": {
+              "type": "number",
+              "title": "Max print height (Z)",
+              "description": "Custom maximum print height.",
+              "default": 256.0,
+              "minimum": 50.0,
+              "maximum": 1000.0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+            },
+            "edge_margin": {
+              "type": "number",
+              "title": "Bed edge margin",
+              "description": "Keep-out border around each build plate edge.",
+              "default": 5.0,
+              "minimum": 0.0,
+              "maximum": 50.0,
+              "unit": "mm"
+            },
+            "part_gap": {
+              "type": "number",
+              "title": "Part gap",
+              "description": "Minimum XY spacing between neighbouring parts.",
+              "default": 8.0,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "unit": "mm"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

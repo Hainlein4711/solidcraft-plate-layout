@@ -1,0 +1,10 @@
+{
+  "entry": "arrange-plates",
+  "description": "Refuse arranging when the design has no printable bodies.",
+  "params": {
+    "printer": "bambu-256"
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

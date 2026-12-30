@@ -1,0 +1,21 @@
+{
+  "entry": "add-plate-frame",
+  "description": "Create a custom 400 x 350 mm reference build plate slab.",
+  "params": {
+    "printer": "custom",
+    "plate_width": 400.0,
+    "plate_depth": 350.0,
+    "plate_height": 400.0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "body": "Build Plate 1",
+        "bed_mm": [400.0, 350.0, 400.0]
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

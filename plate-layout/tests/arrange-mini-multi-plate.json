@@ -1,0 +1,22 @@
+{
+  "entry": "arrange-plates",
+  "description": "Arrange a 6-part assembly onto Bambu Lab A1 mini (180 mm) across multiple plates with printable A4 sheet.",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "printer": "bambu-mini",
+    "show_plates": true,
+    "add_drawing": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "plates": 2,
+        "parts_arranged": 6,
+        "drawing": "Plate Layout"
+      }
+    },
+    "model": {
+      "body_count": 8
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "entry": "check-fit",
+  "description": "Read-only fit check of 6-part assembly on Bambu Lab H2S (340 x 320 x 340 mm).",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "printer": "bambu-h2s"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fits_single_plate": true,
+        "plates_needed": 1
+      }
+    }
+  }
+}
