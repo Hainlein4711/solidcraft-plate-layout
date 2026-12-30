@@ -1,7 +1,7 @@
 {
   "id": "plate-layout",
   "name": "Print Plate Layout",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "min_host_version": "0.70.0",
   "description": "Multi-plate 3D-print bed nesting for SolidCraft assemblies: pack bodies onto Bambu Lab (X1/P1/A1/H2S/H2D), Prusa, Voron, Ender, or custom beds, drop to Z=0, check fit, and generate printable A4 plate sheets.",
   "capabilities": [
@@ -160,8 +160,20 @@
             "add_drawing": {
               "type": "boolean",
               "title": "Add printable plate sheet",
-              "description": "Create an A4 Drawing sheet listing plate assignments, part footprints, heights, and bed utilization.",
+              "description": "Create an A4 or US Letter Drawing sheet listing plate assignments, part footprints, heights, and bed utilization.",
               "default": false,
+              "x-solidcraft-section": "Output"
+            },
+            "units": {
+              "type": "string",
+              "title": "Sheet units",
+              "description": "Millimetres on A4 or Inches on US Letter for the printable plate sheet.",
+              "default": "mm",
+              "oneOf": [
+                { "const": "mm", "title": "Millimetres (A4)" },
+                { "const": "in", "title": "Inches (US Letter)" }
+              ],
+              "x-solidcraft-visible-when": { "field": "add_drawing", "eq": true },
               "x-solidcraft-section": "Output"
             }
           }

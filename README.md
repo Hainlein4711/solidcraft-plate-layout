@@ -2,7 +2,7 @@
 
 ![Print Plate Layout overview](images/workshop-card.png)
 
-Pack multi-part SolidCraft assemblies onto one or more 3D-printer build plates in one click. **Print Plate Layout** supports Bambu Lab (`X1 / P1 / A1`, `H2S`, `H2D Single/Dual`, `A1 mini`), Prusa (`MK4 / CORE One`, `XL`), Voron (`300 / 350`), Ender 3, or any **Custom** bed dimensions, drops parts onto `Z = 0`, adds reference build-plate slabs, and optionally generates a printable A4 `Plate Layout` Drawing sheet.
+Pack multi-part SolidCraft assemblies onto one or more 3D-printer build plates in one click. **Print Plate Layout** supports Bambu Lab (`X1 / P1 / A1`, `H2S`, `H2D Single/Dual`, `A1 mini`), Prusa (`MK4 / CORE One`, `XL`), Voron (`300 / 350`), Ender 3, or any **Custom** bed dimensions, drops parts onto `Z = 0`, adds reference build-plate slabs, and optionally generates a printable A4 or US Letter `Plate Layout` Drawing sheet.
 
 **Requires SolidCraft 0.70.0 or newer.**
 
@@ -20,7 +20,7 @@ The plugin requests no folder access, no command groups, and no network permissi
 
 | Tool | In the Plate Layout drop-down | Description |
 |---|---|---|
-| `plate-layout.arrange-plates` | **Arrange on Print Plates** | Packs all printable bodies onto 1..N build plates along `+X`, optionally rotates 90° in Z, drops to `Z = 0`, adds reference plate slabs, and optionally creates a printable A4 `Plate Layout` sheet. |
+| `plate-layout.arrange-plates` | **Arrange on Print Plates** | Packs all printable bodies onto 1..N build plates along `+X`, optionally rotates 90° in Z, drops to `Z = 0`, adds reference plate slabs, and optionally creates a printable A4 or US Letter `Plate Layout` sheet (millimetres or inches). |
 | `plate-layout.add-plate-frame` | **Add Reference Build Plate** | Creates a 1.5 mm visual build-plate reference slab below `Z = 0` for any printer preset or custom bed size. |
 | `plate-layout.check-fit` | **Check Build Volume Fit** | Read-only check reporting whether all parts fit on a single plate, how many plates are needed, bed utilization, and any parts exceeding X/Y/Z limits. |
 

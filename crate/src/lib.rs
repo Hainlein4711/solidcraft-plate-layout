@@ -76,7 +76,8 @@ mod component {
             let name = cut_sheet::unique_name(&drawings, cut_sheet::NAME);
             let title = design.get("name").and_then(Value::as_str).unwrap_or_default();
             for (cmd, call) in
-                cut_sheet::steps(&r.volume, &pack, title, &name).map_err(from_plan)?
+                cut_sheet::steps(&r.volume, &pack, title, &name, r.units == "in")
+                    .map_err(from_plan)?
             {
                 commands::run(cmd, &call.to_string())?;
             }

@@ -1,0 +1,24 @@
+{
+  "entry": "arrange-plates",
+  "description": "Arrange parts on a Bambu Lab plate and generate a US Letter printable sheet in inches.",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "printer": "bambu-256",
+    "show_plates": true,
+    "add_drawing": true,
+    "units": "in"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "plates": 1,
+        "parts_arranged": 6,
+        "units": "in",
+        "drawing": "Plate Layout"
+      }
+    },
+    "model": {
+      "body_count": 7
+    }
+  }
+}

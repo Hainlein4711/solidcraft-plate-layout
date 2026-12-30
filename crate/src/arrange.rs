@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use crate::common::{BodyBox, PlanError, boolean, field, number, round};
+use crate::common::{BodyBox, PlanError, boolean, choice, field, number, round};
 use crate::packer::{PackResult, is_plate_marker, pack};
 use crate::presets::{PrinterVolume, resolve_volume};
 
@@ -14,6 +14,7 @@ pub struct Request {
     pub drop_to_z0: bool,
     pub show_plates: bool,
     pub add_drawing: bool,
+    pub units: String,
     pub selected_bodies: Vec<String>,
 }
 
@@ -32,6 +33,7 @@ pub fn request(params: &Value) -> Result<Request, PlanError> {
     let drop_to_z0 = boolean(params, "drop_to_z0", true)?;
     let show_plates = boolean(params, "show_plates", true)?;
     let add_drawing = boolean(params, "add_drawing", false)?;
+    let units = choice(params, "units", "mm", &["mm", "in"])?;
 
     let selected_bodies = match params.get("bodies") {
         None | Some(Value::Null) => Vec::new(),
@@ -56,6 +58,7 @@ pub fn request(params: &Value) -> Result<Request, PlanError> {
         drop_to_z0,
         show_plates,
         add_drawing,
+        units,
         selected_bodies,
     })
 }
@@ -126,6 +129,7 @@ pub fn reply(r: &Request, pack: &PackResult, drawing: Option<&str>) -> Value {
     let mut out = json!({
         "printer": r.volume.label,
         "bed_mm": [r.volume.width, r.volume.depth, r.volume.height],
+        "units": r.units,
         "plates": pack.plates,
         "parts_arranged": pack.placements.len(),
         "utilization_pct": pack.utilization_pct,

@@ -10,18 +10,33 @@ pub const NAME: &str = "Plate Layout";
 const TITLE_CAP: f64 = 5.0;
 const CAP: f64 = 3.0;
 const A4_HEIGHT: f64 = 297.0;
-const LINES: usize = 44;
+const LETTER_HEIGHT: f64 = 279.4;
+const LINES: usize = 40;
 const MAX_SHEETS: usize = 25;
 
-const COLUMNS: [(&str, f64, &str); 5] = [
-    ("Plate", 26.0, "right"),
-    ("Part", 34.0, "left"),
-    ("Footprint (mm)", 132.0, "right"),
-    ("Height (mm)", 162.0, "right"),
-    ("Rot", 180.0, "right"),
-];
+type Column = (&'static str, f64, &'static str);
 
-type Line = [String; COLUMNS.len()];
+fn columns(inches: bool) -> [Column; 5] {
+    if inches {
+        [
+            ("Plate", 26.0, "right"),
+            ("Part", 34.0, "left"),
+            ("Footprint (in)", 132.0, "right"),
+            ("Height (in)", 162.0, "right"),
+            ("Rot", 180.0, "right"),
+        ]
+    } else {
+        [
+            ("Plate", 26.0, "right"),
+            ("Part", 34.0, "left"),
+            ("Footprint (mm)", 132.0, "right"),
+            ("Height (mm)", 162.0, "right"),
+            ("Rot", 180.0, "right"),
+        ]
+    }
+}
+
+type Line = [String; 5];
 
 pub fn unique_name(drawings: &Value, base: &str) -> String {
     let taken: Vec<&str> = drawings
@@ -42,7 +57,7 @@ pub fn unique_name(drawings: &Value, base: &str) -> String {
         .unwrap_or_else(|| base.to_string())
 }
 
-fn fmt(v: f64) -> String {
+fn fmt_mm(v: f64) -> String {
     let r = round(v);
     if (r - r.round()).abs() < 1e-6 {
         format!("{}", r.round() as i64)
@@ -51,11 +66,28 @@ fn fmt(v: f64) -> String {
     }
 }
 
+fn fmt_dim(mm: f64, inches: bool) -> String {
+    if inches {
+        let v = (mm / 25.4 * 100.0).round() / 100.0;
+        if (v - v.round()).abs() < 1e-6 {
+            format!("{}", v.round() as i64)
+        } else {
+            format!("{v:.2}")
+                .trim_end_matches('0')
+                .trim_end_matches('.')
+                .to_string()
+        }
+    } else {
+        fmt_mm(mm)
+    }
+}
+
 pub fn steps(
     vol: &PrinterVolume,
     pack: &PackResult,
     design: &str,
     name: &str,
+    inches: bool,
 ) -> Result<Vec<(&'static str, Value)>, PlanError> {
     let mut lines: Vec<Line> = Vec::new();
     for p in &pack.placements {
@@ -63,17 +95,22 @@ pub fn steps(
         lines.push([
             p.plate.to_string(),
             short_name,
-            format!("{} x {}", fmt(p.placed_w), fmt(p.placed_d)),
-            fmt(p.height_z),
+            format!("{} x {}", fmt_dim(p.placed_w, inches), fmt_dim(p.placed_d, inches)),
+            fmt_dim(p.height_z, inches),
             if p.rotated_90 { "90".into() } else { "0".into() },
         ]);
     }
+    let unit_label = if inches { "in" } else { "mm" };
     lines.push(Line::default());
     lines.push([
         pack.plates.to_string(),
         format!("Total ({} parts)", pack.placements.len()),
-        format!("{} x {} mm bed", fmt(vol.width), fmt(vol.depth)),
-        format!("{}%", fmt(pack.utilization_pct)),
+        format!(
+            "{} x {} {unit_label} bed",
+            fmt_dim(vol.width, inches),
+            fmt_dim(vol.depth, inches)
+        ),
+        format!("{}%", fmt_mm(pack.utilization_pct)),
         String::new(),
     ]);
 
@@ -89,6 +126,13 @@ pub fn steps(
         d => format!("{NAME}: {}", d.chars().take(45).collect::<String>()),
     };
 
+    let (paper_size, page_height) = if inches {
+        (json!({"custom": {"sides_mm": [215.9, 279.4]}}), LETTER_HEIGHT)
+    } else {
+        (json!({"standard": "a4"}), A4_HEIGHT)
+    };
+    let cols = columns(inches);
+
     let mut out = Vec::new();
     for (i, page) in lines.chunks(LINES).enumerate() {
         let sheet = format!("{NAME} {}", i + 1);
@@ -101,7 +145,7 @@ pub fn steps(
                     "reply": "short",
                     "first_sheet_name": sheet,
                     "first_sheet_paper": {
-                        "size": {"standard": "a4"},
+                        "size": paper_size,
                         "orientation": "portrait"
                     },
                     "omit_first_sheet_title_block": true,
@@ -123,24 +167,24 @@ pub fn steps(
                 }),
             )
         };
-        out.push(note(17.0, A4_HEIGHT - 20.0, TITLE_CAP, "left", title.clone()));
+        out.push(note(17.0, page_height - 20.0, TITLE_CAP, "left", title.clone()));
         out.push(note(
             17.0,
-            A4_HEIGHT - 28.0,
+            page_height - 28.0,
             CAP,
             "left",
             format!(
-                "{} ({} x {} x {} mm) | Plates: {} | Parts: {} | Sheet {} of {sheets}.",
+                "{} ({} x {} x {} {unit_label}) | Plates: {} | Parts: {} | Sheet {} of {sheets}.",
                 vol.label,
-                fmt(vol.width),
-                fmt(vol.depth),
-                fmt(vol.height),
+                fmt_dim(vol.width, inches),
+                fmt_dim(vol.depth, inches),
+                fmt_dim(vol.height, inches),
                 pack.plates,
                 pack.placements.len(),
                 i + 1,
             ),
         ));
-        for (c, (head, x, align)) in COLUMNS.iter().enumerate() {
+        for (c, (head, x, align)) in cols.iter().enumerate() {
             let cells = page
                 .iter()
                 .map(|l| if l[c].is_empty() { "\u{a0}" } else { l[c].as_str() });
@@ -148,7 +192,7 @@ pub fn steps(
             let middle = page.len() as f64 * CAP * 5.0 / 6.0;
             out.push(note(
                 *x,
-                A4_HEIGHT - 37.0 - middle,
+                page_height - 37.0 - middle,
                 CAP,
                 align,
                 text.join("\n"),
@@ -156,4 +200,75 @@ pub fn steps(
         }
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::packer::Placement;
+
+    fn sample() -> (PrinterVolume, PackResult) {
+        let vol = PrinterVolume {
+            id: "bambu-256".into(),
+            label: "Bambu Lab X1 / P1 / A1".into(),
+            width: 254.0,
+            depth: 254.0,
+            height: 254.0,
+        };
+        let pack = PackResult {
+            plates: 1,
+            utilization_pct: 25.0,
+            oversized: vec![],
+            placements: vec![Placement {
+                body: "Bracket".into(),
+                plate: 1,
+                rotated_90: false,
+                placed_w: 50.8,
+                placed_d: 25.4,
+                height_z: 12.7,
+                target_min_x: 5.0,
+                target_min_y: 5.0,
+                dx: 0.0,
+                dy: 0.0,
+                dz: 0.0,
+                exceeds_height: false,
+            }],
+        };
+        (vol, pack)
+    }
+
+    #[test]
+    fn mm_uses_a4_and_millimetres() {
+        let (vol, pack) = sample();
+        let out = steps(&vol, &pack, "Demo", NAME, false).unwrap();
+        assert_eq!(out[0].1["first_sheet_paper"]["size"]["standard"], "a4");
+        let notes: Vec<&str> = out
+            .iter()
+            .filter(|(c, _)| *c == "drawing.note.add")
+            .filter_map(|(_, v)| v["content"].as_str())
+            .collect();
+        assert!(notes[1].contains("254 x 254 x 254 mm"));
+        assert!(notes[4].contains("Footprint (mm)"));
+        assert!(notes[4].contains("50.8 x 25.4"));
+    }
+
+    #[test]
+    fn inches_uses_letter_and_converts_values() {
+        let (vol, pack) = sample();
+        let out = steps(&vol, &pack, "Demo", NAME, true).unwrap();
+        assert_eq!(
+            out[0].1["first_sheet_paper"]["size"]["custom"]["sides_mm"],
+            json!([215.9, 279.4])
+        );
+        let notes: Vec<&str> = out
+            .iter()
+            .filter(|(c, _)| *c == "drawing.note.add")
+            .filter_map(|(_, v)| v["content"].as_str())
+            .collect();
+        assert!(notes[1].contains("10 x 10 x 10 in"));
+        assert!(notes[4].contains("Footprint (in)"));
+        assert!(notes[4].contains("2 x 1"));
+        assert!(notes[5].contains("Height (in)"));
+        assert!(notes[5].contains("0.5"));
+    }
 }
