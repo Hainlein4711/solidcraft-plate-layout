@@ -1,11 +1,13 @@
 {
   "id": "plate-layout",
   "name": "Print Plate Layout",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "min_host_version": "0.70.0",
   "description": "Multi-plate 3D-print bed nesting for SolidCraft assemblies: pack bodies onto Bambu Lab (X1/P1/A1/H2S/H2D), Prusa, Voron, Ender, or custom beds, drop to Z=0, check fit, and generate printable A4 plate sheets.",
   "capabilities": [
-    "commands@0.2"
+    "commands@0.2",
+    "ui@0.1",
+    "design@0.1"
   ],
   "updates": {
     "github": "Hainlein4711/solidcraft-plate-layout"
@@ -35,7 +37,8 @@
         "entries": [
           "arrange-plates",
           "add-plate-frame",
-          "check-fit"
+          "check-fit",
+          "plate-panel"
         ],
         "icon": "icons/plate-layout.svg"
       }
@@ -58,17 +61,50 @@
               "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
               "default": "bambu-256",
               "oneOf": [
-                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
-                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
-                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
-                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
-                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
-                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
-                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
-                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
-                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
-                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
-                { "const": "custom", "title": "Custom bed dimensions" }
+                {
+                  "const": "bambu-256",
+                  "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)"
+                },
+                {
+                  "const": "bambu-h2s",
+                  "title": "Bambu Lab H2S (340 × 320 × 340 mm)"
+                },
+                {
+                  "const": "bambu-h2d-single",
+                  "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-h2d-dual",
+                  "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-mini",
+                  "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)"
+                },
+                {
+                  "const": "prusa-mk4",
+                  "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)"
+                },
+                {
+                  "const": "prusa-xl",
+                  "title": "Prusa XL (360 × 360 × 360 mm)"
+                },
+                {
+                  "const": "voron-300",
+                  "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)"
+                },
+                {
+                  "const": "voron-350",
+                  "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)"
+                },
+                {
+                  "const": "ender-220",
+                  "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom bed dimensions"
+                }
               ],
               "x-solidcraft-section": "Printer & bed",
               "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-plate-layout#readme"
@@ -81,7 +117,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Printer & bed"
             },
             "plate_depth": {
@@ -92,7 +131,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Printer & bed"
             },
             "plate_height": {
@@ -103,7 +145,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" },
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Printer & bed"
             },
             "edge_margin": {
@@ -170,10 +215,19 @@
               "description": "Millimetres on A4 or Inches on US Letter for the printable plate sheet.",
               "default": "mm",
               "oneOf": [
-                { "const": "mm", "title": "Millimetres (A4)" },
-                { "const": "in", "title": "Inches (US Letter)" }
+                {
+                  "const": "mm",
+                  "title": "Millimetres (A4)"
+                },
+                {
+                  "const": "in",
+                  "title": "Inches (US Letter)"
+                }
               ],
-              "x-solidcraft-visible-when": { "field": "add_drawing", "eq": true },
+              "x-solidcraft-visible-when": {
+                "field": "add_drawing",
+                "eq": true
+              },
               "x-solidcraft-section": "Output"
             }
           }
@@ -195,17 +249,50 @@
               "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
               "default": "bambu-256",
               "oneOf": [
-                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
-                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
-                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
-                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
-                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
-                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
-                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
-                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
-                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
-                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
-                { "const": "custom", "title": "Custom bed dimensions" }
+                {
+                  "const": "bambu-256",
+                  "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)"
+                },
+                {
+                  "const": "bambu-h2s",
+                  "title": "Bambu Lab H2S (340 × 320 × 340 mm)"
+                },
+                {
+                  "const": "bambu-h2d-single",
+                  "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-h2d-dual",
+                  "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-mini",
+                  "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)"
+                },
+                {
+                  "const": "prusa-mk4",
+                  "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)"
+                },
+                {
+                  "const": "prusa-xl",
+                  "title": "Prusa XL (360 × 360 × 360 mm)"
+                },
+                {
+                  "const": "voron-300",
+                  "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)"
+                },
+                {
+                  "const": "voron-350",
+                  "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)"
+                },
+                {
+                  "const": "ender-220",
+                  "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom bed dimensions"
+                }
               ]
             },
             "plate_width": {
@@ -216,7 +303,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "plate_depth": {
               "type": "number",
@@ -226,7 +316,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "plate_height": {
               "type": "number",
@@ -236,7 +329,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "plate_number": {
               "type": "integer",
@@ -283,17 +379,50 @@
               "description": "Choose a printer build volume or pick Custom to enter your own dimensions.",
               "default": "bambu-256",
               "oneOf": [
-                { "const": "bambu-256", "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)" },
-                { "const": "bambu-h2s", "title": "Bambu Lab H2S (340 × 320 × 340 mm)" },
-                { "const": "bambu-h2d-single", "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)" },
-                { "const": "bambu-h2d-dual", "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)" },
-                { "const": "bambu-mini", "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)" },
-                { "const": "prusa-mk4", "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)" },
-                { "const": "prusa-xl", "title": "Prusa XL (360 × 360 × 360 mm)" },
-                { "const": "voron-300", "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)" },
-                { "const": "voron-350", "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)" },
-                { "const": "ender-220", "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)" },
-                { "const": "custom", "title": "Custom bed dimensions" }
+                {
+                  "const": "bambu-256",
+                  "title": "Bambu Lab X1 / P1 / A1 (256 × 256 × 256 mm)"
+                },
+                {
+                  "const": "bambu-h2s",
+                  "title": "Bambu Lab H2S (340 × 320 × 340 mm)"
+                },
+                {
+                  "const": "bambu-h2d-single",
+                  "title": "Bambu Lab H2D Single-Nozzle (325 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-h2d-dual",
+                  "title": "Bambu Lab H2D Dual-Nozzle (300 × 320 × 325 mm)"
+                },
+                {
+                  "const": "bambu-mini",
+                  "title": "Bambu Lab A1 mini (180 × 180 × 180 mm)"
+                },
+                {
+                  "const": "prusa-mk4",
+                  "title": "Prusa MK4 / CORE One (250 × 210 × 220 mm)"
+                },
+                {
+                  "const": "prusa-xl",
+                  "title": "Prusa XL (360 × 360 × 360 mm)"
+                },
+                {
+                  "const": "voron-300",
+                  "title": "Voron 2.4 / Trident 300 (300 × 300 × 280 mm)"
+                },
+                {
+                  "const": "voron-350",
+                  "title": "Voron 2.4 / Trident 350 (350 × 350 × 330 mm)"
+                },
+                {
+                  "const": "ender-220",
+                  "title": "Ender 3 / 220 mm (220 × 220 × 250 mm)"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom bed dimensions"
+                }
               ]
             },
             "plate_width": {
@@ -304,7 +433,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "plate_depth": {
               "type": "number",
@@ -314,7 +446,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "plate_height": {
               "type": "number",
@@ -324,7 +459,10 @@
               "minimum": 50.0,
               "maximum": 1000.0,
               "unit": "mm",
-              "x-solidcraft-visible-when": { "field": "printer", "eq": "custom" }
+              "x-solidcraft-visible-when": {
+                "field": "printer",
+                "eq": "custom"
+              }
             },
             "edge_margin": {
               "type": "number",
@@ -346,7 +484,158 @@
             }
           }
         }
+      },
+      {
+        "name": "plate-panel",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "Live Plate Layout Panel",
+          "x-solidcraft-icon": "icons/plate-panel.svg",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      },
+      {
+        "name": "plate-changed",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
       }
-    ]
+    ],
+    "listeners": [
+      {
+        "entry": "plate-changed",
+        "on": [
+          "design.changed"
+        ]
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "plate-layout",
+          "title": "Plate Layout",
+          "zones": [
+            "bottom",
+            "right"
+          ],
+          "initially_visible": false,
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Refresh",
+                      "icon": null,
+                      "entry": "plate-panel"
+                    },
+                    {
+                      "label": "Arrange Plates",
+                      "icon": null,
+                      "entry": "arrange-plates"
+                    },
+                    {
+                      "label": "Check Fit",
+                      "icon": null,
+                      "entry": "check-fit"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/parts",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "plate",
+                        "label": "Plate",
+                        "unit": null
+                      },
+                      {
+                        "key": "body",
+                        "label": "Part",
+                        "unit": null
+                      },
+                      {
+                        "key": "width",
+                        "label": "Width",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "depth",
+                        "label": "Depth",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "height",
+                        "label": "Height",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "fit",
+                        "label": "Fit",
+                        "unit": null
+                      }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/summary",
+                    "fields": [
+                      {
+                        "key": "state",
+                        "label": "Status",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "printer",
+                        "label": "Printer",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "plates",
+                        "label": "Summary",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    }
   }
 }

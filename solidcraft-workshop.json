@@ -3,7 +3,7 @@
   "id": "plate-layout",
   "name": "Print Plate Layout",
   "kind": "plugin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.70.0",
   "summary": "Multi-plate 3D-print bed nesting for SolidCraft assemblies: Bambu Lab (X1/P1/A1/H2S/H2D), Prusa, Voron, Ender, or custom beds + printable A4 plate sheets.",
@@ -22,7 +22,7 @@
   ],
   "permissions": [],
   "files": [
-    { "asset": "plate-layout-0.2.0.zip", "role": "package" },
+    { "asset": "plate-layout-0.3.0.zip", "role": "package" },
     { "path": "images/workshop-card.png", "role": "image" },
     { "path": "images/arrange-bambu.png", "role": "image" },
     { "path": "images/arrange-multi-plate.png", "role": "image" },

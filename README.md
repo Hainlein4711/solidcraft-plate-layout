@@ -23,6 +23,7 @@ The plugin requests no folder access, no command groups, and no network permissi
 | `plate-layout.arrange-plates` | **Arrange on Print Plates** | Packs all printable bodies onto 1..N build plates along `+X`, optionally rotates 90° in Z, drops to `Z = 0`, adds reference plate slabs, and optionally creates a printable A4 or US Letter `Plate Layout` sheet (millimetres or inches). |
 | `plate-layout.add-plate-frame` | **Add Reference Build Plate** | Creates a 1.5 mm visual build-plate reference slab below `Z = 0` for any printer preset or custom bed size. |
 | `plate-layout.check-fit` | **Check Build Volume Fit** | Read-only check reporting whether all parts fit on a single plate, how many plates are needed, bed utilization, and any parts exceeding X/Y/Z limits. |
+| `plate-layout.plate-panel` | **Live Plate Layout Panel** | Opens the docked **Plate Layout** live panel with plate assignments, part dimensions (mm/in), fit status, and quick toolbar actions. |
 
 ## Supported Printer Presets
 

@@ -1,0 +1,14 @@
+{
+  "entry": "plate-panel",
+  "description": "Open and populate the live Plate Layout panel for a multi-part assembly.",
+  "design": "multi-part-assembly.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "plates": 1,
+        "parts": 6
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "entry": "plate-changed",
+  "description": "Handle design.changed listener notification cleanly.",
+  "design": "multi-part-assembly.sc",
+  "params": {
+    "design": {
+      "document_id": "d",
+      "revision": "r1"
+    }
+  },
+  "expect": {
+    "reply": {
+      "result": {}
+    }
+  }
+}
